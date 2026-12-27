@@ -1,0 +1,166 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<title>Matheuzichos | Where the money goes</title>
+<style>
+:root{--bg:#060608;--panel:#101015;--line:#2b2d35;--text:#eceef2;--muted:#9aa0ab;--chrome:linear-gradient(180deg,#fff 0%,#cfd3da 42%,#6f747e 52%,#e9ebef 100%);--glow:rgba(160,140,255,.35);color-scheme:dark;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px)}
+@media (prefers-color-scheme:light){:root{--bg:#f2f3f6;--panel:#fff;--line:#d3d6dd;--text:#15161b;--muted:#596070;--chrome:linear-gradient(180deg,#3a3e47 0%,#8a909c 50%,#20232a 100%);--glow:rgba(120,100,220,.2);color-scheme:light}}
+html{scroll-padding-top:env(safe-area-inset-top,0px)}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:16px/1.65 system-ui,-apple-system,"Segoe UI",Roboto,sans-serif}
+main{max-width:760px;margin:0 auto;padding:40px 20px 64px}
+h1,h2,.big{font-family:Georgia,"Times New Roman",serif;margin:0}
+h1{font-size:clamp(1.6rem,5vw,2.2rem);text-align:center;background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent}
+h2{font-size:1.25rem;margin-bottom:8px}
+.hero{text-align:center;padding:36px 0 28px;border-bottom:1px solid var(--line)}
+.big{font-size:clamp(3rem,15vw,6.5rem);line-height:1.1;font-weight:700;background:var(--chrome);-webkit-background-clip:text;background-clip:text;color:transparent;filter:drop-shadow(0 0 22px var(--glow));margin-top:18px}
+.sub{color:var(--muted);margin:6px 0 0}
+.facts{display:grid;grid-template-columns:repeat(3,1fr);margin:28px 0;border:1px solid var(--line);border-radius:6px;background:var(--panel)}
+.facts div{padding:14px 10px;text-align:center}
+.facts div+div{border-left:1px solid var(--line)}
+.facts b{display:block;font-size:1.25rem}
+.facts span{color:var(--muted);font-size:.85rem}
+section{margin-top:32px}
+p{max-width:64ch}
+.scroll{overflow-x:auto}
+table{width:100%;min-width:560px;border-collapse:collapse}
+th,td{text-align:left;padding:10px 8px;border-bottom:1px solid var(--line)}
+th{color:var(--muted);font-weight:600;font-size:.85rem}
+td.empty{color:var(--muted);text-align:center;padding:24px 8px}
+a:focus-visible{outline:2px solid var(--glow);outline-offset:3px}
+ul{padding-left:20px}
+.demo{background:#7c5cf0;color:#fff;text-align:center;padding:8px 12px;font-weight:600}
+.links{list-style:none;padding:0;display:flex;flex-wrap:wrap;gap:8px 18px;margin:10px 0 0}
+footer{margin-top:40px;color:var(--muted);font-size:.9rem}
+</style>
+</head>
+<body>
+<div class="demo" id="demo" hidden>Demo data. These numbers are fake and only show the layout.</div>
+<main>
+<header class="hero">
+  <h1>Where the money goes</h1>
+  <div class="big" id="total">R$ 0,00</div>
+  <p class="sub">donated to animal shelters so far</p>
+</header>
+
+<div class="facts">
+  <div><b id="received">R$ 0,00</b><span>received</span></div>
+  <div><b id="share">0%</b><span>donated</span></div>
+  <div><b id="count">0</b><span>months reported</span></div>
+</div>
+
+<section>
+  <h2>The pledge</h2>
+  <!-- EDIT THIS TEXT after you define the rule with your accountant -->
+  <p>I donate 80% of my net stream income (subscriptions, Bits and donations, after platform fees and taxes) to animal shelters. Every month I publish what came in, what I sent and a receipt for each transfer.</p>
+</section>
+
+<section>
+  <h2>Monthly reports</h2>
+  <div class="scroll">
+    <table>
+      <thead><tr><th>Month</th><th>Received</th><th>Donated</th><th>Share</th><th>Shelter</th><th>Proof</th></tr></thead>
+      <tbody id="rows"></tbody>
+    </table>
+  </div>
+</section>
+
+<section>
+  <h2>About me</h2>
+  <!-- EDIT THIS TEXT: it is your bio -->
+  <p>[🇧🇷🇺🇸] Brazilian gaming streamer, mostly ARPGs. 80% of my stream income goes to animal shelters 🐾 Chill, talk &amp; chaos. Come and hang!</p>
+  <ul class="links">
+    <li><a href="https://twitch.tv/matheuzichos" target="_blank" rel="noopener">Twitch</a></li>
+    <li><a href="https://youtube.com/@matheuzichos" target="_blank" rel="noopener">YouTube</a></li>
+    <li><a href="https://tiktok.com/@matheuzichos" target="_blank" rel="noopener">TikTok</a></li>
+  </ul>
+</section>
+
+<section id="shelter-box">
+  <h2>Shelters supported</h2>
+  <ul id="shelters"></ul>
+</section>
+
+<footer>
+  <p>Last updated: <span id="updated"></span>. Questions? Ask me on <a href="https://twitch.tv/matheuzichos">Twitch</a>.</p>
+</footer>
+</main>
+
+<script>
+/* ============ MONTHLY UPDATE: edit only this block ============
+   1. Add one line to "months" for the new month.
+      month: "YYYY-MM", received and donated in BRL (numbers only),
+      shelter: name of the shelter, proof: link to the receipt (image or post).
+   2. Change "updated" to today's date (YYYY-MM-DD).
+   3. Save the file and upload it again.
+   Tip: add #demo to the page address to preview the layout with fake data. */
+const DATA = {
+  updated: "",
+  shelters: [
+    // { name: "Shelter name", url: "https://..." },
+  ],
+  months: [
+    // { month: "2027-01", received: 0, donated: 0, shelter: "Shelter name", proof: "https://..." },
+  ]
+};
+/* ============ end of the block you edit ============ */
+
+const DEMO = {
+  updated: "2027-02-03",
+  shelters: [{ name: "Sample Shelter", url: "#" }],
+  months: [
+    { month: "2027-01", received: 1000, donated: 800, shelter: "Sample Shelter", proof: "#" },
+    { month: "2027-02", received: 1500, donated: 1200, shelter: "Sample Shelter", proof: "#" }
+  ]
+};
+
+const money = n => new Intl.NumberFormat('en-US', { style: 'currency', currency: 'BRL' }).format(n);
+const $ = id => document.getElementById(id);
+const data = location.hash === '#demo' ? DEMO : DATA;
+if (data === DEMO) $('demo').hidden = false;
+
+const M = data.months;
+const rec = M.reduce((s, m) => s + m.received, 0);
+const don = M.reduce((s, m) => s + m.donated, 0);
+$('total').textContent = money(don);
+$('received').textContent = money(rec);
+$('share').textContent = rec ? Math.round(don / rec * 100) + '%' : '0%';
+$('count').textContent = M.length;
+
+const body = $('rows');
+if (!M.length) {
+  const td = body.insertRow().insertCell();
+  td.colSpan = 6;
+  td.className = 'empty';
+  td.textContent = 'The first report will be published after the first month of income.';
+}
+M.slice().sort((a, b) => b.month.localeCompare(a.month)).forEach(m => {
+  const tr = body.insertRow();
+  const label = new Date(m.month + '-01T12:00:00').toLocaleDateString('en-US', { month: 'long', year: 'numeric' });
+  [label, money(m.received), money(m.donated), m.received ? Math.round(m.donated / m.received * 100) + '%' : '0%', m.shelter]
+    .forEach(t => { tr.insertCell().textContent = t; });
+  const c = tr.insertCell();
+  if (m.proof) {
+    const a = document.createElement('a');
+    a.href = m.proof; a.textContent = 'View receipt'; a.target = '_blank'; a.rel = 'noopener';
+    c.append(a);
+  } else { c.textContent = 'Pending'; }
+});
+
+if (!data.shelters.length) $('shelter-box').hidden = true;
+data.shelters.forEach(s => {
+  const li = document.createElement('li');
+  const a = document.createElement('a');
+  a.href = s.url; a.textContent = s.name; a.target = '_blank'; a.rel = 'noopener';
+  li.append(a);
+  $('shelters').append(li);
+});
+
+$('updated').textContent = data.updated
+  ? new Date(data.updated + 'T12:00:00').toLocaleDateString('en-US', { day: 'numeric', month: 'long', year: 'numeric' })
+  : 'not yet';
+</script>
+</body>
+</html>
